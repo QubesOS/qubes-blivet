@@ -18,6 +18,8 @@ Patch0: 0001-remove-btrfs-plugin.patch
 %endif
 Patch1: 0001-Double-recommended-LVM-thin-pool-metadata-space.patch
 Patch2: 0002-guard-against-pyparted-type_uuid-being-None.patch
+# https://github.com/storaged-project/blivet/commit/a3e45ebe5d16ef65615d7d24dcecd4947de93728
+Patch3: 0003-Protect-against-broken-devices-in-udev.device_is_nvme.patch
 
 # Versions of required components (done so we make sure the buildrequires
 # match the requires versions of things).

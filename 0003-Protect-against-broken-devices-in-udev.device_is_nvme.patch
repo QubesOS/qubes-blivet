@@ -1,0 +1,30 @@
+From a3e45ebe5d16ef65615d7d24dcecd4947de93728 Mon Sep 17 00:00:00 2001
+From: Vojtech Trefny <vtrefny@redhat.com>
+Date: Tue, 27 May 2025 10:06:44 +0200
+Subject: [PATCH] Protect against broken devices in
+ udev.device_is_nvme_namespace
+
+This function is used to check all disks so a broken disk-like
+device (like a firmware RAID) can crash populate without this.
+---
+ blivet/udev.py | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/blivet/udev.py b/blivet/udev.py
+index 82d9cc54f..125f38176 100644
+--- a/blivet/udev.py
++++ b/blivet/udev.py
+@@ -1087,7 +1087,12 @@ def device_is_nvme_namespace(info):
+     if not info.get("SYS_PATH"):
+         return False
+ 
+-    device = pyudev.Devices.from_sys_path(global_udev, info.get("SYS_PATH"))
++    try:
++        device = pyudev.Devices.from_sys_path(global_udev, info.get("SYS_PATH"))
++    except pyudev.DeviceNotFoundError as e:
++        log.error(e)
++        return False
++
+     while device:
+         if device.subsystem and device.subsystem.startswith("nvme"):
+             return True
